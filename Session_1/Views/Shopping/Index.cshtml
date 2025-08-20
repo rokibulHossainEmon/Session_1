@@ -1,0 +1,72 @@
+﻿@model IEnumerable<Session_1.Models.Product>
+@using Session_1.Models;
+@using Microsoft.AspNetCore.Http;
+@inject IHttpContextAccessor _httpContextAccessor;
+@using Session_1;
+@{
+    ViewData["Title"] = "Index";
+}
+
+@{
+    List<Product> productList = _httpContextAccessor.HttpContext.Session.GetObject<List<Product>>("cart");
+    double count = 0;
+    if (productList != null)
+    {
+        foreach(var item in productList )
+        {
+            count += item.Quantity;
+        }
+    }
+    else
+    {
+        productList = new List<Product>();
+    }
+
+}
+<h1 class="display-4">Shopping</h1>
+<div class="row mb-2" >
+    <div class="col-10">
+        @if (TempData["msg"]!=null)
+        {
+            <h2 class="alert alert-primary text-center">@TempData["msg"]</h2>
+        }
+    </div>
+    <div class="col-2">
+        <a asp-action="ShowCard" asp-controller="Shopping" style="text-decoration:none">
+            <img src="~/images/logo.png " width="50" height="50" style="border-radius:30%" /> (@count)
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col">
+        <table class=" table table-bordered table-striped table-sm table-hover">
+            <thead class="table-primary">
+                <tr>
+                    <th>Name</th>
+                    <th>Unit</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach(var item in Model)
+                {
+                    <tr>
+                        <td>@Html.DisplayFor(x=>item.Name)</td>
+                        <td>@Html.DisplayFor(x => item.Unit)</td>
+                        <td>@Html.DisplayFor(x => item.Price)</td>
+                        <td>
+                            <form asp-action="AddToCard" asp-controller="Shopping" method="post">
+                                <input type="hidden" name="pid" value="@item.Id" />
+                                <input type="number" name="qty" min="1" max="100" value="1" class="me-1" />
+                                <button type="submit" class="btn btn-outline-success"><i class="fa fa-opencart">Add To Card</i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
